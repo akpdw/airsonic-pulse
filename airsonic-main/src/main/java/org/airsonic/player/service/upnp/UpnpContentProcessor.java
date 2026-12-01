@@ -114,8 +114,6 @@ public abstract class UpnpContentProcessor<T extends Object, U extends Object> {
         return new BrowseResult(new DIDLParser().generate(didl), count, totalMatches);
     }
 
-
-
     public void addItem(DIDLContent didl, T item) {
         didl.addContainer(createContainer(item));
     }

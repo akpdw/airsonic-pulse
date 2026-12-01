@@ -49,7 +49,7 @@ import java.util.List;
  */
 @Service
 @Transactional(readOnly = true)
-public class ArtistUpnpProcessor extends UpnpContentProcessor <Artist, Album> {
+public class ArtistUpnpProcessor extends AlphaUpnpContentProcessor <Artist, Album> {
 
     @Autowired
     private ArtistRepository artistRepository;
@@ -94,6 +94,19 @@ public class ArtistUpnpProcessor extends UpnpContentProcessor <Artist, Album> {
 
         return allArtists;
     }
+
+    @Override
+    public String getIndexFirstLetter(Artist item) {
+        String lowerName = item.getName().replaceAll("\\W", "").toLowerCase();
+        if (lowerName.length() > 0) {
+            char firstLetter = lowerName.charAt(0);
+            if (firstLetter >= 'a' && firstLetter <= 'z') {
+                return new String(new char[] { firstLetter });
+            }
+        }
+        return new String(new char[] { '#'});
+    }
+
 
     @Override
     public Artist getItemById(String id) {
