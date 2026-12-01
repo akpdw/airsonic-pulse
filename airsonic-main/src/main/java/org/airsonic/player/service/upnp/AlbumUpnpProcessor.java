@@ -47,7 +47,7 @@ import java.util.List;
  * @version $Id$
  */
 @Component
-public class AlbumUpnpProcessor extends UpnpContentProcessor <Album, MediaFile> {
+public class AlbumUpnpProcessor extends AlphaUpnpContentProcessor <Album, MediaFile> {
 
     public static final String ALL_BY_ARTIST = "allByArtist";
     public static final String ALL_RECENT = "allRecent";
@@ -75,21 +75,6 @@ public class AlbumUpnpProcessor extends UpnpContentProcessor <Album, MediaFile> 
         setRootTitle("Albums");
     }
 
-    /**
-     * Browses the top-level content of a type.
-     */
-    @Override
-    public BrowseResult browseRoot(String filter, long firstResult, long maxResults, SortCriterion[] orderBy) throws Exception {
-        DIDLContent didl = new DIDLContent();
-
-        List<MusicFolder> allFolders = mediaFolderService.getAllMusicFolders();
-        List<Album> selectedItems = albumService.getAlphabeticalAlbums(Ints.saturatedCast(firstResult), Ints.saturatedCast(maxResults), false, true, allFolders);
-        for (Album item : selectedItems) {
-            addItem(didl, item);
-        }
-
-        return createBrowseResult(didl, didl.getCount(), getAllItemsSize());
-    }
     @Override
     public Container createContainer(Album album) {
         MusicAlbum container = new MusicAlbum();
@@ -187,5 +172,16 @@ public class AlbumUpnpProcessor extends UpnpContentProcessor <Album, MediaFile> 
         }
     }
 
+    @Override
+    public String getIndexFirstLetter(Album item) {
+        String lowerName = item.getName().replaceAll("\\W", "").toLowerCase();
+        if (lowerName.length() > 0) {
+            char firstLetter = lowerName.charAt(0);
+            if (firstLetter >= 'a' && firstLetter <= 'z') {
+                return new String(new char[] { firstLetter });
+            }
+        }
+        return new String(new char[] { '#'});
+    }
 
 }
